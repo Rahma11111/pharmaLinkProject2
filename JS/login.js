@@ -1,0 +1,61 @@
+"use strict";
+
+// Password toggle
+const eyeIcon = document.querySelector(".fa-eye-slash");
+const passwordInput = document.querySelector('input[type="password"]');
+
+eyeIcon.addEventListener("click", () => {
+  if (passwordInput.type === "password") {
+    passwordInput.type = "text";
+    eyeIcon.classList.remove("fa-eye-slash");
+    eyeIcon.classList.add("fa-eye");
+  } else {
+    passwordInput.type = "password";
+    eyeIcon.classList.remove("fa-eye");
+    eyeIcon.classList.add("fa-eye-slash");
+  }
+});
+
+function login(event) {
+  event.preventDefault();
+
+  const userName = document.getElementById("userName").value;
+  const password = document.getElementById("password").value;
+  const rememberMe = document.getElementById("rememberMe").checked;
+  fetch("https://pharmalink.runasp.net/api/account/login", {
+    method: "POST",
+    headers: {//بيوضح نوع البيانات اللي بتتبعت 
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({// بيحدد اللي هيتبعت اللapi 
+      userName,
+      password,
+      rememberMe,
+    }),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Login failed");
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (rememberMe) localStorage.setItem("token", data.token);
+      else sessionStorage.setItem("token", data.token);
+      if (data.role === "Company") {
+        window.location.href = "home.html";
+      } else if (data.role === "Pharmacy") {
+        window.location.href = "home.html";
+      } else if (data.role === "Admin") {
+        window.location.href = "home.html"; // fallback
+        // console.log('hello');
+      }
+    })
+    .catch((error) => {
+      console.error("An error occurred:", error);
+      alert("Login failed. Please try again.");
+    });
+}
+
+document.getElementById("loginForm").addEventListener("submit", login);
